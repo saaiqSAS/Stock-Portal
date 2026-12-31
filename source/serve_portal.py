@@ -22,6 +22,15 @@ try:
 except (OSError, ValueError, TypeError):
     settings = {}
 os.environ.setdefault("PORTAL_PORT", str(settings.get("port", 8765)))
+sso_file = data_dir / "sso_settings.json"
+try:
+    sso_settings = json.loads(sso_file.read_text(encoding="utf-8"))
+except (OSError, ValueError, TypeError):
+    sso_settings = {}
+if isinstance(sso_settings.get("issuers"), dict):
+    os.environ.setdefault("PORTAL_SSO_ISSUERS", json.dumps(sso_settings["issuers"], separators=(",", ":")))
+if sso_settings.get("secret"):
+    os.environ.setdefault("PORTAL_SSO_SECRET", str(sso_settings["secret"]))
 if getattr(sys, "frozen", False):
     os.environ.setdefault("PORTAL_STATIC_DIR", str(bundled_root / "bundled_static"))
 

@@ -81,6 +81,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = DATA_DIR / "media"
 
+# Generic signed SSO integrations. Example JSON: {"frappe":"replace-with-a-long-secret"}
+PORTAL_SSO_ISSUERS = os.environ.get("PORTAL_SSO_ISSUERS", "{}")
+PORTAL_SSO_SECRET = os.environ.get("PORTAL_SSO_SECRET", "")
+
 # Enable these when HTTPS is terminated by an approved local reverse proxy.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_HTTPONLY = True
