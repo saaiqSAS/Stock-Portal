@@ -7,7 +7,7 @@ if not exist "%PORTAL_DATA_DIR%" (
   pause
   exit /b 0
 )
-echo This permanently deletes accounts, student records, programs, progress,
+echo This permanently deletes accounts, stock records, requests, and history,
 echo branding, the secret key, and backups under:
 echo %PORTAL_DATA_DIR%
 echo The application files will remain. If the background service is installed it will be stopped first.

@@ -1,14 +1,35 @@
 from django.conf import settings
 from django.db import models
+from django.contrib.auth import get_user_model
 
 class Category(models.Model):
     name = models.CharField(max_length=120, unique=True)
+    code = models.CharField(max_length=5, unique=True, default="")
     active = models.BooleanField(default=True)
     def __str__(self): return self.name
 
+class UserProfile(models.Model):
+    class Role(models.TextChoices):
+        MANAGER = "manager", "Stock Manager"
+        CUSTOMER = "customer", "Customer"
+    user = models.OneToOneField(get_user_model(), on_delete=models.CASCADE, related_name="stock_profile")
+    role = models.CharField(max_length=20, choices=Role.choices, default=Role.CUSTOMER)
+    external_issuer = models.CharField(max_length=120, blank=True)
+    external_subject = models.CharField(max_length=180, blank=True)
+    last_sso_login = models.DateTimeField(null=True, blank=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["external_issuer", "external_subject"], condition=models.Q(external_issuer__gt="", external_subject__gt=""), name="unique_external_identity")]
+    def __str__(self): return f"{self.user.username} · {self.get_role_display()}"
+
+class SSOReplay(models.Model):
+    jti = models.CharField(max_length=120, unique=True)
+    issuer = models.CharField(max_length=120)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(auto_now_add=True)
+
 class StockItem(models.Model):
     item_code = models.CharField(max_length=60, unique=True, default="")
-    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="items")
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name="items")
     name = models.CharField(max_length=180)
     description = models.TextField(blank=True)
     unit = models.CharField(max_length=40, default="Each")
